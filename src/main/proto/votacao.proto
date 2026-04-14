@@ -1,0 +1,135 @@
+syntax = "proto3";
+
+package votacao;
+
+option java_package = "com.votacao.proto";
+option java_multiple_files = true;
+
+enum UserRole {
+  UNKNOWN_ROLE = 0;
+  ELECTOR = 1;
+  ADMIN = 2;
+}
+
+enum OperationType {
+  UNKNOWN_OP = 0;
+  LOGIN = 1;
+  LIST_CANDIDATES = 2;
+  CAST_VOTE = 3;
+  ADD_CANDIDATE = 4;
+  REMOVE_CANDIDATE = 5;
+  GET_RESULTS = 6;
+  SEND_NOTICE = 7;
+}
+
+message Candidate {
+  string id = 1;
+  string name = 2;
+  bool active = 3;
+}
+
+message Notice {
+  string title = 1;
+  string message = 2;
+  string author = 3;
+  int64 timestamp = 4;
+}
+
+message VoteRecord {
+  string userId = 1;
+  string candidateId = 2;
+}
+
+message StateSnapshot {
+  repeated Candidate candidates = 1;
+  repeated VoteRecord votes = 2;
+  repeated Notice notices = 3;
+  int64 sessionStartEpochMillis = 4;
+  int64 sessionEndEpochMillis = 5;
+  bool votingClosed = 6;
+}
+
+message LoginRequest {
+  string username = 1;
+  string password = 2;
+}
+
+message LoginResponse {
+  bool success = 1;
+  string message = 2;
+  string userId = 3;
+  UserRole role = 4;
+}
+
+message CandidateListRequest {}
+
+message CandidateListResponse {
+  repeated Candidate candidates = 1;
+}
+
+message CastVoteRequest {
+  string userId = 1;
+  string candidateId = 2;
+}
+
+message CandidateMutationRequest {
+  string adminUserId = 1;
+  string candidateId = 2;
+  string candidateName = 3;
+}
+
+message ResultsRequest {
+  string requesterUserId = 1;
+}
+
+message NoticeRequest {
+  string adminUserId = 1;
+  Notice notice = 2;
+}
+
+message CandidateResult {
+  string candidateId = 1;
+  string candidateName = 2;
+  bool active = 3;
+  int32 votes = 4;
+  double percentage = 5;
+}
+
+message ResultsResponse {
+  int32 totalVotes = 1;
+  bool votingOpen = 2;
+  string winnerCandidateId = 3;
+  string winnerCandidateName = 4;
+  repeated CandidateResult results = 5;
+}
+
+message GenericResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message Request {
+  OperationType operation = 1;
+
+  oneof payload {
+    LoginRequest loginRequest = 2;
+    CandidateListRequest candidateListRequest = 3;
+    CastVoteRequest castVoteRequest = 4;
+    CandidateMutationRequest candidateMutationRequest = 5;
+    ResultsRequest resultsRequest = 6;
+    NoticeRequest noticeRequest = 7;
+  }
+}
+
+message Response {
+  OperationType operation = 1;
+  bool success = 2;
+  string message = 3;
+
+  oneof payload {
+    LoginResponse loginResponse = 4;
+    CandidateListResponse candidateListResponse = 5;
+    GenericResponse genericResponse = 6;
+    ResultsResponse resultsResponse = 7;
+  }
+}
